@@ -1,11 +1,10 @@
-import fitz  # PyMuPDF
-import nltk
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz  # PyMuPDF 1.22 compatibility for the original challenge Docker image
 from sklearn.feature_extraction.text import TfidfVectorizer
 import numpy as np
 import re
-
-nltk.download("punkt", quiet=True)
-from nltk.tokenize import sent_tokenize, word_tokenize
 
 def clean_text(text):
     """Clean text by normalizing whitespace and removing artifacts."""
@@ -105,6 +104,7 @@ def rank_sentences(sections, job_description, top_n=10):
             seen.append(idx)
 
     ranked = [{
+        "section_index": i,
         "text": sections[i][0],
         "page": sections[i][1],
         "title": sections[i][2],

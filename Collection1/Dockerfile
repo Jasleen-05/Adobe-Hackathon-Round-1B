@@ -8,9 +8,6 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Download nltk punkt data
-RUN python -m nltk.downloader punkt
-
 # Copy only the source code directory
 COPY src/ ./src/
 

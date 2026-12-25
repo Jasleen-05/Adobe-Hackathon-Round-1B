@@ -1,116 +1,104 @@
-# 🧠 Adobe Hackathon Round 1B - Smart PDF Section Analyzer
+# Adobe Hackathon Round 1B — Smart PDF Section Analyzer
 
-This project dynamically analyzes multiple PDF documents to extract and rank the most relevant sections and subsections based on a given persona and task. It was designed for the Adobe Hackathon Round 1B challenge.
+This project analyzes a collection of PDFs and ranks the sections that best match a persona and task. It includes the original Docker based challenge workflow and a React + FastAPI web interface for uploading PDFs, viewing ranked sections, and downloading the result as JSON.
 
----
+## Web interface
 
-## 📁 Project Structure
+The browser app sends the selected PDFs and the persona/task to the FastAPI service. It returns ranked sections with source filenames, page numbers, and excerpts. Uploaded files are temporary and removed after each request.
 
-```
+### Run locally on Windows
 
-Round 1B/
-├── Collection1/
-│   ├── input/
-│   │   └── \*.pdf
-│   ├── output/
-│   │   └── analysis.json
-│   ├──  src/
-│   │   └──analyzer.py
-│   │   └── utils.py
-│   ├── input.json
-│   ├── Dockerfile
-│   └── requirements.txt
-├── Collection2/
-│   └── ...
-├── Collection3/
-│   └── ...
+Requirements: Python 3.14 and Node.js 20.19+ or 22.12+.
 
-````
+1. From the repository root, create the Python environment and install API dependencies:
 
-Each `CollectionX` folder represents a test case input/output pair.
+   ```powershell
+   py -3.14 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+   ```
 
----
+2. Start the API from the repository root:
 
-## 🚀 How It Works
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --port 8000
+   ```
 
-1. **Input**:  
-   `input.json` defines the task (`job_to_be_done`) and documents to analyze.
+   The health check is at [http://localhost:8000/api/health](http://localhost:8000/api/health), and the interactive API docs are at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-2. **Processing**:  
-   `analyzer.py` reads PDFs from `input/`, ranks and selects top sections, and saves `analysis.json` to `output/`.
+3. Open a second terminal at the repository root and start the frontend:
 
-3. **Output**:  
-   `analysis.json` contains:
-   - Metadata (documents, persona, timestamp)
-   - Extracted top sections
-   - Refined subsection-level content
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
----
+   Open the local URL printed by Vite. It is usually [http://localhost:5173](http://localhost:5173). If that port is already occupied, Vite will print another port, such as 5174.
 
-## 📦 Setup & Run
+### Check each included collection in the browser
 
-```bash
-# Navigate to the Collection folder (e.g., Collection3)
-cd Collection3
+For each run, enter the matching persona and task below, then choose **only** the PDFs from that collection's `input` folder. Click **Analyze documents**. The page should show ranked sections and excerpts; use **Download JSON** to save the response.
 
-# Build Docker image
+| Folder | Persona | Task | PDFs to select |
+| --- | --- | --- | ---: |
+| `Collection1` | `Travel Planner` | `Plan a trip of 4 days for a group of 10 college friends.` | 7 |
+| `Collection2` | `HR professional` | `Create and manage fillable forms for onboarding and compliance.` | 15 |
+| `Collection3` | `Food Contractor` | `Prepare a vegetarian buffet-style dinner menu for a corporate gathering, including gluten-free items.` | 9 |
+
+To choose a collection's files, open its `input` folder in the file picker, select the PDFs in that folder, and confirm. The interface accepts up to 20 PDFs, 20 MB per PDF, and 60 MB total.
+
+Example result for Collection1:
+
+![Round 1B web interface showing ranked PDF sections for the Travel Planner example](docs/images/round1b-results-sample.png)
+
+## Original Docker challenge workflow
+
+Each `CollectionX` folder contains an `input.json`, an `input` folder with its PDFs, and an `output` folder for `analysis.json`. To run a collection with Docker, from the repository root:
+
+```powershell
+Set-Location Collection3
 docker build -t pdfanalyzer .
-
-# Run analysis
-docker run --rm \
-  -v "$PWD/input:/app/input" \
-  -v "$PWD/output:/app/output" \
-  -v "$PWD/input.json:/app/input.json" \
-  pdfanalyzer
-````
-
----
-
-## 📄 Example `input.json`
-
-```json
-{
-  "persona": {
-    "role": "Buffet Menu Planner"
-  },
-  "job_to_be_done": {
-    "task": "Design a gluten-free and vegetarian buffet-style dinner"
-  },
-  "documents": [
-    { "filename": "Dinner Ideas - Sides_2.pdf" },
-    { "filename": "Dinner Ideas - Sides_3.pdf" }
-  ]
-}
+docker run --rm -v "${PWD}/input:/app/input" -v "${PWD}/output:/app/output" -v "${PWD}/input.json:/app/input.json" pdfanalyzer
 ```
 
----
+Replace `Collection3` with `Collection1` or `Collection2` to run another challenge collection. Each collection's `input.json` contains its own persona, task, and document list.
 
-## ✅ Features
+## Deployment
 
-* Dynamic ranking using TF-IDF
-* PDF parsing via PyMuPDF
-* Section-level and refined paragraph-level extraction
-* Fully offline and fast (<60s)
+Deploy the frontend and API as separate services. Set `VITE_API_URL` in the frontend deployment to the public API origin. For the API, install `backend/requirements.txt` and start it from the repository root:
 
----
+```sh
+uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port "$PORT"
+```
 
-## 🧠 Tech Stack
+Set `FRONTEND_ORIGINS` on the API service to the deployed frontend origin. Separate multiple origins with commas. Keep the upload limits in `backend/app/main.py` within the host's request-size limit.
 
-* Python
-* PyMuPDF
-* scikit-learn
-* Docker
+## Project structure
 
----
+- `Collection1/`, `Collection2/`, `Collection3/`: challenge inputs, configuration, Docker setup, and output folders.
+- `backend/`: FastAPI upload and analysis API.
+- `frontend/`: React + Vite user interface.
+- `docs/images/`: README screenshots.
 
-## 👨‍💻 Author
-Jasleen Kaur Matharoo   
-📧 jasleenkaur11rps@gmail.com   
-Arhasi Soni   
-📧 arhasisoni@gmail.com
+The web API uses the analyzer in `Collection1/src`. The original per-collection Docker/CLI workflow continues to use the selected collection's own analyzer and configuration.
 
----
+## Features
 
-## 📝 License
+- TF-IDF based section ranking for a supplied persona and task.
+- PDF section and subsection extraction with PyMuPDF.
+- Ranked excerpts with source document and page details.
+- JSON download from the web interface.
+- Local Docker workflow for each challenge collection.
 
-MIT License
+## Tech stack
+
+Python, FastAPI, React, Vite, PyMuPDF, scikit-learn, and Docker.
+
+## Authors
+
+- Jasleen Kaur Matharoo — jasleenkaur11rps@gmail.com
+- Arhasi Soni — arhasisoni@gmail.com
+
+## License
+
+MIT. See [LICENSE](LICENSE).
