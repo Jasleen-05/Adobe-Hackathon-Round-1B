@@ -4,6 +4,8 @@ This project analyzes a collection of PDFs and ranks the sections that best matc
 
 ## Web interface
 
+Try the live app: [Round 1B Document Intelligence](https://adobe-hackathon-round-1-b.vercel.app/).
+
 The browser app sends the selected PDFs and the persona/task to the FastAPI service. It returns ranked sections with source filenames, page numbers, and excerpts. Uploaded files are temporary and removed after each request.
 
 ### Run locally on Windows
