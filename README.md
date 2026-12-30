@@ -1,6 +1,6 @@
 # Adobe Hackathon Round 1B — Smart PDF Section Analyzer
 
-This project analyzes a collection of PDFs and ranks the sections that best match a persona and task. It includes the original Docker based challenge workflow and a React + FastAPI web interface for uploading PDFs, viewing ranked sections, and downloading the result as JSON.
+This project analyzes a collection of PDFs and ranks the sections that best match a persona and task using TF-IDF. It includes the original Docker based challenge workflow and a React + FastAPI web interface for uploading PDFs, viewing ranked sections, and downloading the result as JSON.
 
 ## Web interface
 
@@ -65,13 +65,15 @@ Replace `Collection3` with `Collection1` or `Collection2` to run another challen
 
 ## Deployment
 
-Deploy the frontend and API as separate services. Set `VITE_API_URL` in the frontend deployment to the public API origin. For the API, install `backend/requirements.txt` and start it from the repository root:
+Deploy the frontend and API as separate services.
+
+For Render, create a Web Service from the repository with the repository root as the Root Directory, `pip install -r backend/requirements.txt` as the Build Command, and this Start Command:
 
 ```sh
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port "$PORT"
+uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-Set `FRONTEND_ORIGINS` on the API service to the deployed frontend origin. Separate multiple origins with commas. Keep the upload limits in `backend/app/main.py` within the host's request-size limit.
+After deploying the frontend, set `FRONTEND_ORIGINS` to its Vercel origin, without a trailing slash. For Vercel, set the Root Directory to `frontend` and `VITE_API_URL` to the Render service origin. Separate multiple allowed frontend origins with commas. Keep the upload limits in `backend/app/main.py` within the host's request-size limit.
 
 ## Project structure
 
@@ -102,3 +104,4 @@ Python, FastAPI, React, Vite, PyMuPDF, scikit-learn, and Docker.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
